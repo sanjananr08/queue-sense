@@ -1,0 +1,22 @@
+target/
+database/*.db*
+*.class
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+database/.secret_key
+
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+
+# Logs and OS files
+*.log
+Thumbs.db
+.DS_Store

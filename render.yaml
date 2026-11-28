@@ -1,0 +1,15 @@
+# Render Blueprint (optional). Deploys with the Dockerfile.
+services:
+  - type: web
+    name: queuesense
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: QS_ADMIN_PASSWORD
+        sync: false
+      - key: QS_STAFF_PASSWORD
+        sync: false
+      - key: QS_TZ
+        value: Asia/Kolkata
+      # Free plan has no persistent disk: data resets on restart (fine for a demo).

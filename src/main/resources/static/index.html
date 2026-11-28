@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>QueueSense</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M8 10h16M8 16h12M8 22h8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<main id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="card login-card" autocomplete="on">
+    <div class="brand brand-lg"><span class="logo" aria-hidden="true"></span><div>
+      <h1>QueueSense</h1><p class="muted">Adaptive Virtual Queue Management</p></div></div>
+    <label>Username<input id="l-user" name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input id="l-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary block" type="submit">Log in</button>
+    <p class="hint">Demo accounts: <code>admin / admin123</code> and <code>staff / staff123</code></p>
+  </form>
+</main>
+
+<!-- APP -->
+<div id="app-view" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div>
+      <strong>QueueSense</strong><small class="muted">Adaptive queue system</small></div></div>
+    <div class="who">
+      <span id="who-name"></span><span id="who-role" class="chip"></span>
+      <button id="logout" class="btn ghost small" type="button">Log out</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="dashboard" class="active" role="tab">Dashboard</button>
+    <button data-tab="register" role="tab">Register Customer</button>
+    <button data-tab="queue" role="tab">Queue Operations</button>
+    <button data-tab="counters" class="admin-only" role="tab">Counters</button>
+    <button data-tab="admin" class="admin-only" role="tab">Settings &amp; Simulation</button>
+    <button data-tab="analytics" role="tab">Analytics</button>
+  </nav>
+
+  <main class="page">
+    <!-- Dashboard -->
+    <section id="tab-dashboard" class="tab">
+      <div class="cards">
+        <div class="card stat"><span>Waiting</span><b id="s-waiting">0</b></div>
+        <div class="card stat"><span>Serving</span><b id="s-serving">0</b></div>
+        <div class="card stat"><span>Completed</span><b id="s-completed">0</b></div>
+        <div class="card stat"><span>Skipped</span><b id="s-skipped">0</b></div>
+        <div class="card stat"><span>Open counters</span><b id="s-open">0</b></div>
+        <div class="card stat accent"><span>Est. wait</span><b id="s-wait">0<small> min</small></b></div>
+      </div>
+      <div id="advice" class="banner ok"></div>
+      <div class="card">
+        <h2>Counter status</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Counter</th><th>Status</th><th>Now serving</th></tr></thead>
+          <tbody id="dash-counters"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Register -->
+    <section id="tab-register" class="tab" hidden>
+      <div class="two-col">
+        <form id="reg-form" class="card">
+          <h2>Register customer</h2>
+          <label>Customer name<input id="r-name" required minlength="2" autocomplete="off"></label>
+          <label>Phone number<input id="r-phone" required inputmode="numeric" autocomplete="off" placeholder="7 to 15 digits"></label>
+          <label class="check"><input id="r-prio" type="checkbox"> Priority customer (elderly, disabled, emergency)</label>
+          <button class="btn primary" type="submit">Generate Token</button>
+        </form>
+        <div class="card token-result" id="token-result">
+          <h2>Issued token</h2>
+          <div class="token-big" id="tr-label">—</div>
+          <p id="tr-info" class="muted">Register a customer to issue a token.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Queue -->
+    <section id="tab-queue" class="tab" hidden>
+      <div class="card toolbar">
+        <label class="inline">Counter
+          <select id="q-counter"></select></label>
+        <button id="q-call" class="btn primary" type="button">Call Next</button>
+        <span class="spacer"></span>
+        <button id="q-complete" class="btn success" type="button">Complete</button>
+        <button id="q-skip" class="btn warn" type="button">Skip</button>
+      </div>
+      <div class="two-col">
+        <div class="card"><h2>Waiting <span id="q-wcount" class="chip"></span></h2>
+          <div class="table-wrap"><table><thead><tr><th>Position</th><th>Token</th><th>Name</th><th>Priority</th><th>Arrived</th></tr></thead>
+          <tbody id="q-waiting"></tbody></table></div></div>
+        <div class="card"><h2>Serving <span id="q-scount" class="chip"></span></h2>
+          <p class="muted small">Select a row, then press Complete or Skip.</p>
+          <div class="table-wrap"><table><thead><tr><th>Token</th><th>Name</th><th>Counter</th><th>Called</th></tr></thead>
+          <tbody id="q-serving"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- Counters (admin) -->
+    <section id="tab-counters" class="tab" hidden>
+      <div class="card"><h2>Counters</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Counter</th><th>Status</th><th>Serving</th><th class="right">Action</th></tr></thead>
+          <tbody id="c-body"></tbody></table></div></div>
+    </section>
+
+    <!-- Settings & simulation (admin) -->
+    <section id="tab-admin" class="tab" hidden>
+      <div class="two-col">
+        <form id="set-form" class="card"><h2>Settings</h2>
+          <label>Average service time (minutes)<input id="set-avg" type="number" min="1" max="120" required></label>
+          <label>Queue threshold (customers)<input id="set-thr" type="number" min="1" max="100" required></label>
+          <p class="muted small">When waiting customers reach the threshold and a counter is closed, the dashboard recommends opening it. Counters are never changed automatically.</p>
+          <button class="btn primary" type="submit">Save</button></form>
+        <div class="card"><h2>Simulation</h2>
+          <p class="muted small">Creates synthetic customers (about 15% priority) so the system can be demonstrated without typing data.</p>
+          <button id="sim-add" class="btn" type="button">Add 5 sample customers</button>
+          <hr>
+          <label class="inline">Arrival every <input id="sim-int" type="number" min="1" max="60" value="3" class="narrow"> seconds</label>
+          <div class="row"><button id="sim-start" class="btn primary" type="button">Start automatic arrivals</button>
+          <button id="sim-stop" class="btn" type="button" disabled>Stop</button></div>
+          <p id="sim-status" class="muted small"></p></div>
+      </div>
+    </section>
+
+    <!-- Analytics -->
+    <section id="tab-analytics" class="tab" hidden>
+      <div class="cards three">
+        <div class="card stat"><span>Total tokens today</span><b id="a-total">0</b></div>
+        <div class="card stat accent"><span>Average service time</span><b id="a-avg">0<small> min</small></b></div>
+      </div>
+      <div class="card"><h2>Token status today</h2><div id="a-chart" class="chart"></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
