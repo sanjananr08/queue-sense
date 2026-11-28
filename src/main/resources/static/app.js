@@ -34,13 +34,28 @@
     $("login-view").hidden = true; $("app-view").hidden = false;
     $("who-name").textContent = me.full_name;
     $("who-role").textContent = me.role;
+    $("who-avatar").textContent = me.full_name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
     document.querySelectorAll(".admin-only").forEach((b) => (b.hidden = !me.is_admin));
     setTab("dashboard"); startTimers();
   }
   function setTab(name) {
     tab = name; selected = null;
-    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+    const pages = {
+      dashboard: ["Dashboard", "A live view of today’s service operations."],
+      register: ["Register customer", "Create a token and welcome a customer into the queue."],
+      queue: ["Queue operations", "Call customers through your active service counters."],
+      counters: ["Counters", "Manage availability across your service points."],
+      admin: ["Settings & simulation", "Configure queue behavior and demonstration arrivals."],
+      analytics: ["Analytics", "Track today’s queue activity and service performance."]
+    };
+    document.querySelectorAll(".tabs button").forEach((b) => {
+      const active = b.dataset.tab === name;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
     document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== "tab-" + name));
+    $("page-title").textContent = pages[name][0];
+    $("page-description").textContent = pages[name][1];
     refresh();
   }
 
@@ -91,10 +106,15 @@
   const prioPill = (t) => t.priority === "PRIORITY" ? '<span class="pill prio">Priority</span>' : '<span class="pill norm">Normal</span>';
 
   function renderCounters(list) {
-    $("c-body").innerHTML = list.map((c) => `<tr><td>${esc(c.name)}</td><td>${statusPill(c.open)}</td>
-      <td>${c.serving ? esc(c.serving.label + " · " + c.serving.name) : '<span class="muted">—</span>'}</td>
-      <td class="right"><button class="btn small" data-open="${c.id}" ${c.open ? "disabled" : ""}>Open</button>
-      <button class="btn small warn" data-close="${c.id}" ${c.open ? "" : "disabled"}>Close</button></td></tr>`).join("");
+    $("c-body").innerHTML = list.length ? list.map((c, i) => `<article class="card counter-card">
+      <div class="counter-head"><div><div class="counter-label">SERVICE COUNTER ${i + 1}</div><div class="counter-name">${esc(c.name)}</div></div>
+      <span class="counter-number">${i + 1}</span></div>
+      <div class="counter-head"><div><div class="counter-label">AVAILABILITY</div>${statusPill(c.open)}</div></div>
+      <div class="counter-label">NOW SERVING</div>
+      <div class="counter-serving">${c.serving ? `<b>${esc(c.serving.label)}</b> · ${esc(c.serving.name)}` : '<span class="muted">No customer in service</span>'}</div>
+      <div class="counter-actions"><button class="btn primary small" data-open="${esc(c.id)}" ${c.open ? "disabled" : ""}>Open counter</button>
+      <button class="btn warn small" data-close="${esc(c.id)}" ${c.open ? "" : "disabled"}>Close counter</button></div></article>`).join("")
+      : '<div class="card"><p class="muted">No counters are configured.</p></div>';
   }
 
   function renderAnalytics(d) {
