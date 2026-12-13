@@ -11,7 +11,8 @@ mvn clean package            # builds target/queuesense.jar
 java -jar target/queuesense.jar
 # or:  mvn compile exec:java      (as in the report)   |   Windows: double-click RUN.bat
 ```
-Open http://localhost:8080 – `admin / admin123` (all tabs) or `staff / staff123` (no Counters / Settings tabs).
+#Open http://localhost:8080 – `admin / admin123` (all tabs) or `staff / staff123` (no Counters / Settings tabs).
+Webapp_url = https://queuesense-asui.onrender.com
 
 ## Tests (plain Java, no framework)
 ```
